@@ -65,7 +65,7 @@ router.post('/',
   body('title').trim().notEmpty().withMessage('Title is required'),
   body('description').trim().notEmpty().withMessage('Description is required'),
   body('category').notEmpty().withMessage('Category is required'),
-  body('location.address').trim().notEmpty().withMessage('Address is required'),
+  body('location').trim().notEmpty().withMessage('Location/Address is required'),
   body('reportedBy').notEmpty().withMessage('Reporter ID is required'),
   handleValidationErrors,
   async (req, res) => {

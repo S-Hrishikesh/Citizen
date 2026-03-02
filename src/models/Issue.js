@@ -16,18 +16,8 @@ const issueSchema = new mongoose.Schema({
     required: true
   },
   location: {
-    address: {
-      type: String,
-      required: true
-    },
-    latitude: {
-      type: Number
-    },
-    longitude: {
-      type: Number
-    },
-    ward: String,
-    district: String
+    type: String,
+    required: true
   },
   status: {
     type: String,
@@ -92,7 +82,6 @@ const issueSchema = new mongoose.Schema({
 
 // Index for faster queries
 issueSchema.index({ status: 1, category: 1 });
-issueSchema.index({ location: '2dsphere' });
 issueSchema.index({ createdAt: -1 });
 issueSchema.index({ reportedBy: 1 });
 

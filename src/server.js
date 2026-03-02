@@ -26,8 +26,30 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/citizen-d
   useNewUrlParser: true,
   useUnifiedTopology: true
 })
-  .then(() => {
+  .then(async () => {
     console.log('📊 Connected to MongoDB successfully');
+    
+    // Clean up old geospatial indexes
+    try {
+      const db = mongoose.connection.db;
+      const collections = await db.listCollections().toArray();
+      const issuesCollectionExists = collections.some(c => c.name === 'issues');
+      
+      if (issuesCollectionExists) {
+        const idxCursor = db.collection('issues').listIndexes();
+        const indexInfo = await idxCursor.toArray();
+        console.log('Current indexes:', indexInfo.map(i => i.name));
+        
+        for (const idx of indexInfo) {
+          if (idx.key && idx.key.location === '2dsphere') {
+            await db.collection('issues').dropIndex(idx.name);
+            console.log(`🗑️ Dropped geospatial index: ${idx.name}`);
+          }
+        }
+      }
+    } catch (err) {
+      console.log('ℹ️ Index cleanup info:', err.message);
+    }
   })
   .catch(err => {
     console.error('❌ MongoDB connection error:', err);
